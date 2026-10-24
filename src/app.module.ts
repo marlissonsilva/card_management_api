@@ -1,0 +1,20 @@
+import { Module } from '@nestjs/common';
+import { UserModule } from './user/user.module.js';
+import { UserController } from './user/user.controller.js';
+import { UserService } from './user/user.service.js';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { PrismaService } from './prisma/prisma.service.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    UserModule,
+    PrismaModule,
+  ],
+  controllers: [UserController],
+  providers: [PrismaService, UserService],
+})
+export class AppModule {}

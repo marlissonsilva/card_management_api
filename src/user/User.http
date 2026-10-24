@@ -1,0 +1,39 @@
+@CarManagementApi_HostAddress = http://localhost:4000
+
+### CRIAR
+POST {{CarManagementApi_HostAddress}}/user/
+Content-Type: application/json
+
+{
+  "username": "Username",
+  "password": "passowrd"
+}
+
+### BUSCAR TODOS 
+GET {{CarManagementApi_HostAddress}}/user
+
+
+### BUSCAR POR UUID
+GET {{CarManagementApi_HostAddress}}/user/E052CCDC-A238-48D5-8250-F6FDA3B21AC7
+
+### ATUALIZAR
+PATCH  {{CarManagementApi_HostAddress}}/user/E052CCDC-A238-48D5-8250-F6FDA3B21AC7
+Content-Type: application/json
+
+{
+  "uuid": "E052CCDC-A238-48D5-8250-F6FDA3B21AC7",
+  "username": "Username",
+  "password": "passowrd2"
+}
+
+### DELETAR
+DELETE {{CarManagementApi_HostAddress}}/user/E052CCDC-A238-48D5-8250-F6FDA3B21AC7
+
+### LOGAR
+POST {{CarManagementApi_HostAddress}}/user/login
+Content-Type: application/json
+
+{
+  "username": "Username",
+  "password": "passowrd"
+}

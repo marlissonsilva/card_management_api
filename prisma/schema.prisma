@@ -1,0 +1,96 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PurchaseStatus {
+  OPEN
+  CANCELLED
+}
+
+enum InstallmentStatus {
+  PENDING
+  PAID
+}
+
+model User {
+  uuid            String @id @default(cuid())
+  email           String @unique
+  username        String
+  password        String
+  invoice_closing Int
+  invoice_due     Int
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  members   Member[]
+  purchases Purchase[]
+
+  @@map("user")
+}
+
+model Member {
+  uuid       String   @id @default(cuid())
+  name       String
+  phone      String?
+  user_uuid  String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user      User       @relation(fields: [user_uuid], references: [uuid], onDelete: Restrict)
+  purchases Purchase[]
+
+  @@unique([user_uuid, name], map: "unique_member_per_user")
+  @@index([user_uuid], map: "idx_members_user")
+  @@map("member")
+}
+
+model Purchase {
+  uuid               String         @id @default(cuid())
+  description        String
+  amount             Int
+  status             PurchaseStatus @default(OPEN)
+  date_purchase      DateTime
+  installments_count Int            @default(1)
+  user_uuid          String
+  member_uuid        String
+  created_at         DateTime       @default(now())
+  updated_at         DateTime       @updatedAt
+
+  member      Member        @relation(fields: [member_uuid], references: [uuid], onDelete: Restrict)
+  user        User          @relation(fields: [user_uuid], references: [uuid], onDelete: Restrict)
+  installment Installment[]
+
+  @@index([user_uuid])
+  @@index([member_uuid], map: "idx_purchases_member")
+  @@map("purchase")
+}
+
+model Installment {
+  uuid               String            @id @default(cuid())
+  purchase_uuid      String
+  installment_number Int
+  value              Int
+  due_date           DateTime          @db.Date
+  status             InstallmentStatus @default(PENDING)
+  paid_at            DateTime?
+  created_at         DateTime          @default(now())
+  updated_at         DateTime          @updatedAt
+
+  purchase Purchase @relation(fields: [purchase_uuid], references: [uuid], onDelete: Restrict)
+
+  @@unique([purchase_uuid, installment_number], map: "unique_installment_number")
+  @@index([purchase_uuid], map: "idx_installments_purchase")
+  @@index([due_date], map: "idx_installments_due_date")
+  @@map("installment")
+}
