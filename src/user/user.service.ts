@@ -1,26 +1,58 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class UserService {
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(createUserDto: CreateUserDto) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        email: createUserDto.email,
+      },
+    });
+
+    if (!user) {
+      return this.prisma.user.create({ data: createUserDto });
+    }
+
+    throw new ConflictException({ message: 'Email já cadastrado!' });
   }
 
   findAll() {
-    return `This action returns all user`;
+    return this.prisma.user.findMany();
   }
 
-  findOne(uuid: string) {
-    return `This action returns a #${uuid} user`;
+  async findOne(uuid: string) {
+    const user = await this.prisma.user.findUnique({ where: { uuid } });
+    if (!user) {
+      throw new NotFoundException({ message: 'Usuário não encontrado' });
+    }
+    return user;
   }
 
-  update(uuid: string, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${uuid} user`;
+  async update(uuid: string, updateUserDto: UpdateUserDto) {
+    const user = await this.prisma.user.findUnique({ where: { uuid } });
+    if (!user) {
+      throw new NotFoundException({ message: 'Usuário não encontrado' });
+    }
+    return this.prisma.user.update({
+      where: { uuid },
+      data: updateUserDto,
+    });
   }
 
-  remove(uuid: string) {
-    return `This action removes a #${uuid} user`;
+  async remove(uuid: string) {
+    const user = await this.prisma.user.findUnique({ where: { uuid } });
+    if (!user) {
+      throw new NotFoundException({ message: 'Usuário não encontrado' });
+    }
+    return this.prisma.user.delete({ where: { uuid } });
   }
 }
