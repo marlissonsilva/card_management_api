@@ -4,8 +4,16 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 
-describe('AppController (e2e)', () => {
+describe('AppController (e2e)', async () => {
   let app: INestApplication<App>;
+  let uuid: string;
+  const dto = {
+    email: 'alice23@prisma.io',
+    username: 'Alice 2 Atualizado',
+    password: 'Password78&',
+    invoice_closing: 15,
+    invoice_due: 22,
+  };
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
@@ -16,40 +24,70 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (POST)', () => {
-    return request(app.getHttpServer())
+  it('/ (POST)', async () => {
+    const response = await request(app.getHttpServer())
       .post('/user')
-      .expect(201)
-      .expect('This action adds a new user');
+      .send(dto)
+      .expect(201);
+    expect(response.body).toHaveProperty('uuid');
+    expect(response.body.email).toBe(dto.email);
+    uuid = response.body.uuid;
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
+  it('/ (GET)', async () => {
+    const response = await request(app.getHttpServer())
       .get('/user')
-      .expect(200)
-      .expect('This action returns all user');
+      .expect(200);
+    expect(Array.isArray(response.body)).toBe(true);
   });
 
-  const uuid = '23jhwrkhvg3k4g54jkgjk';
-  it('/ (GET:uuid)', () => {
-    return request(app.getHttpServer())
+  it('/ (GET:uuid)', async () => {
+    const response = await request(app.getHttpServer())
       .get(`/user/${uuid}`)
-      .expect(200)
-      .expect(`This action returns a #${uuid} user`);
+      .expect(200);
+    expect(response.body.uuid).toBe(uuid);
   });
 
-  it('/ (PATCH)', () => {
-    return request(app.getHttpServer())
+  it('/ (PATCH) - should update only username', async () => {
+    const updateDto = {
+      username: 'Beltrano',
+    };
+    const response = await request(app.getHttpServer())
       .patch(`/user/${uuid}`)
-      .expect(200)
-      .expect(`This action updates a #${uuid} user`);
+      .send(updateDto)
+      .expect(200);
+
+    expect(response.body).toHaveProperty('uuid');
+    expect(response.body.username).toBe(updateDto.username);
+    uuid = response.body.uuid;
   });
 
-  it('/ (DELETE)', () => {
-    return request(app.getHttpServer())
+  it('/ (PATCH) - should update all fields', async () => {
+    const updateDto = {
+      email: 'alice23@prisma.io',
+      username: 'Alice 2 Atualizado',
+      password: 'Password78&ryd',
+      invoice_closing: 19,
+      invoice_due: 20,
+    };
+    const response = await request(app.getHttpServer())
+      .patch(`/user/${uuid}`)
+      .send(updateDto)
+      .expect(200);
+
+    expect(response.body).toHaveProperty('uuid');
+    expect(response.body.username).toBe(updateDto.username);
+    uuid = response.body.uuid;
+  });
+
+  it('/ (DELETE)', async () => {
+    const response = await request(app.getHttpServer())
       .delete(`/user/${uuid}`)
-      .expect(200)
-      .expect(`This action removes a #${uuid} user`);
+      .expect(200);
+
+    expect(response.body).toHaveProperty('uuid');
+    expect(response.body.email).toBe(dto.email);
+    uuid = response.body.uuid;
   });
 
   afterEach(async () => {

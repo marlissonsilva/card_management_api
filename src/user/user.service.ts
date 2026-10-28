@@ -19,18 +19,47 @@ export class UserService {
     });
 
     if (!user) {
-      return this.prisma.user.create({ data: createUserDto });
+     return this.prisma.user.create({
+        data: createUserDto,
+        select: {
+          uuid: true,
+          username: true,
+          email: true,
+          invoice_closing: true,
+          invoice_due: true,
+        },
+      }); 
     }
-
     throw new ConflictException({ message: 'Email já cadastrado!' });
   }
 
   findAll() {
-    return this.prisma.user.findMany();
+    return this.prisma.user.findMany({
+      select: {
+        uuid: true,
+        email: true,
+        username: true,
+        invoice_closing: true,
+        invoice_due: true,
+        created_at: true,
+        updated_at: true,
+      },
+    });
   }
 
   async findOne(uuid: string) {
-    const user = await this.prisma.user.findUnique({ where: { uuid } });
+    const user = await this.prisma.user.findUnique({
+      where: { uuid },
+      select: {
+        uuid: true,
+        email: true,
+        username: true,
+        invoice_closing: true,
+        invoice_due: true,
+        created_at: true,
+        updated_at: true,
+      },
+    });
     if (!user) {
       throw new NotFoundException({ message: 'Usuário não encontrado' });
     }
@@ -38,21 +67,41 @@ export class UserService {
   }
 
   async update(uuid: string, updateUserDto: UpdateUserDto) {
-    const user = await this.prisma.user.findUnique({ where: { uuid } });
+    const user = await this.prisma.user.findUnique({
+      where: { uuid },
+    });
     if (!user) {
       throw new NotFoundException({ message: 'Usuário não encontrado' });
     }
     return this.prisma.user.update({
       where: { uuid },
       data: updateUserDto,
+      select: {
+        uuid: true,
+        email: true,
+        username: true,
+        invoice_closing: true,
+        invoice_due: true,
+        created_at: true,
+        updated_at: true,
+      },
     });
   }
 
   async remove(uuid: string) {
-    const user = await this.prisma.user.findUnique({ where: { uuid } });
+    const user = await this.prisma.user.findUnique({
+      where: { uuid },
+    });
     if (!user) {
       throw new NotFoundException({ message: 'Usuário não encontrado' });
     }
-    return this.prisma.user.delete({ where: { uuid } });
+    return this.prisma.user.delete({
+      where: { uuid },
+      select: {
+        uuid: true,
+        username: true,
+        email: true,
+      },
+    });
   }
 }

@@ -5,7 +5,7 @@ POST {{CarManagementApi_HostAddress}}/user/
 Content-Type: application/json
 
 {
-    "email": "alice32@prisma.io",
+    "email": "alicds6yt34535@prisma.io",
     "username": "Alice",
     "password": "Password78&",
     "invoice_closing": 15,
@@ -17,10 +17,10 @@ GET {{CarManagementApi_HostAddress}}/user
 
 
 ### BUSCAR POR UUID
-GET {{CarManagementApi_HostAddress}}/user/cmvmkmj1y0001macm3ga82r0y
+GET {{CarManagementApi_HostAddress}}/user/cmvq1wru7000038cmfzjymuej
 
 ### ATUALIZAR
-PATCH  {{CarManagementApi_HostAddress}}/user/cmvmkmj1y0001macm3ga82r0y
+PATCH  {{CarManagementApi_HostAddress}}/user/cmvq1wru7000038cmfzjymuej
 Content-Type: application/json
 
 {
@@ -32,7 +32,7 @@ Content-Type: application/json
 }
 
 ### DELETAR
-DELETE {{CarManagementApi_HostAddress}}/user/cmvmkjvmz0000hdcm7uz889na
+DELETE {{CarManagementApi_HostAddress}}/user/cmvq1wru7000038cmfzjymuej
 
 ### LOGAR
 POST {{CarManagementApi_HostAddress}}/user/login

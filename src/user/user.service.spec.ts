@@ -1,8 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserService } from './user.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { NotFoundException } from '@nestjs/common';
-import * as argon2 from 'argon2';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 
 describe('UserService', () => {
   let service: UserService;
@@ -19,6 +18,7 @@ describe('UserService', () => {
   };
 
   beforeEach(async () => {
+    vi.resetAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,
@@ -31,8 +31,6 @@ describe('UserService', () => {
 
     service = module.get<UserService>(UserService);
     prisma = module.get<PrismaService>(PrismaService);
-
-    vi.resetAllMocks();
   });
 
   it('should be defined', () => {
@@ -40,23 +38,58 @@ describe('UserService', () => {
   });
 
   const uuid = 'jdsrujifgywu9y438758';
-  describe('create', async () => {
-    const HashPassword = await argon2.hash('Password78&');
+  describe('create', () => {
+    const dto = {
+      email: 'fulano2@prisma.io',
+      username: 'Fulano',
+      password: 'Password78&',
+      invoice_closing: 15,
+      invoice_due: 22,
+    };
     it('should successfully create a user', async () => {
-      const dto = {
-        email: 'fulano2@prisma.io',
-        username: 'Fulano',
-        password: HashPassword,
-        invoice_closing: 15,
-        invoice_due: 22,
+      const expectedResult = {
+        uuid: uuid,
+        email: dto.email,
+        username: dto.username,
+        invoice_closing: dto.invoice_closing,
+        invoice_due: dto.invoice_due,
       };
-      const expectedResult = { uuid: uuid, ...dto };
 
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
       mockPrismaService.user.create.mockResolvedValue(expectedResult);
 
       const result = await service.create(dto);
+
       expect(result).toEqual(expectedResult);
-      expect(prisma.user.create).toHaveBeenCalledWith({ data: dto });
+      expect(prisma.user.create).toHaveBeenCalledWith({
+        data: dto,
+        select: {
+          email: true,
+          invoice_closing: true,
+          invoice_due: true,
+          username: true,
+          uuid: true,
+        },
+      });
+    });
+
+    it('should trhow ConflitException if user already exists', async () => {
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        uuid: 'jdsrujifgywu9y438758',
+        email: dto.email,
+        username: dto.username,
+        password: 'hashed-password',
+        invoice_closing: dto.invoice_closing,
+        invoice_due: dto.invoice_due,
+      });
+      await expect(service.create(dto)).rejects.toThrow(ConflictException);
+
+      expect(prisma.user.findUnique).toHaveBeenCalledWith({
+        where: {
+          email: dto.email,
+        },
+      });
+      expect(prisma.user.create).not.toHaveBeenCalled();
     });
   });
 
@@ -80,6 +113,15 @@ describe('UserService', () => {
       expect(result).toEqual(expectedResult);
       expect(prisma.user.findUnique).toHaveBeenCalledWith({
         where: { uuid: uuid },
+        select: {
+          created_at: true,
+          email: true,
+          invoice_closing: true,
+          invoice_due: true,
+          updated_at: true,
+          username: true,
+          uuid: true,
+        },
       });
     });
 
@@ -118,6 +160,15 @@ describe('UserService', () => {
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { uuid },
         data: dto,
+        select: {
+          created_at: true,
+          email: true,
+          invoice_closing: true,
+          invoice_due: true,
+          updated_at: true,
+          username: true,
+          uuid: true,
+        },
       });
     });
 
@@ -148,6 +199,11 @@ describe('UserService', () => {
       expect(result).toEqual(expectedResult);
       expect(prisma.user.delete).toHaveBeenCalledWith({
         where: { uuid },
+        select: {
+          email: true,
+          username: true,
+          uuid: true,
+        },
       });
     });
 
