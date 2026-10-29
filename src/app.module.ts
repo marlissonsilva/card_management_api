@@ -6,6 +6,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { PrismaService } from './prisma/prisma.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { PasswordModule } from './password/password.module.js';
+import { PasswordService } from './password/password.service.js';
 
 @Module({
   imports: [
@@ -15,8 +17,9 @@ import { AuthModule } from './auth/auth.module.js';
     UserModule,
     PrismaModule,
     AuthModule,
+    PasswordModule,
   ],
   controllers: [UserController],
-  providers: [PrismaService, UserService],
+  providers: [PrismaService, UserService, PasswordService],
 })
 export class AppModule {}

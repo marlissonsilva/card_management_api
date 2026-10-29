@@ -5,7 +5,25 @@ POST {{CarManagementApi_HostAddress}}/auth/sign-in
 Content-Type: application/json
 
 {
-  "username": "Username",
+  "email": "alice353@prisma.io",
+  "password": "Password78&"
+}
+
+### LOGAR
+POST {{CarManagementApi_HostAddress}}/auth/sign-in
+Content-Type: application/json
+
+{
+  "email": "alice353@prisma.io",
+  "password": "Password7"
+}
+
+### LOGAR
+POST {{CarManagementApi_HostAddress}}/auth/sign-in
+Content-Type: application/json
+
+{
+  "email": "Username",
   "password": "passowrd"
 }
 
