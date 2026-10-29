@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { UserService } from './user.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { PasswordService } from '../password/password.service.js';
 
 describe('UserService', () => {
   let service: UserService;
@@ -17,6 +18,11 @@ describe('UserService', () => {
     },
   };
 
+  const mockPasswordService = {
+    hash: vi.fn(),
+    verify: vi.fn(),
+  };
+
   beforeEach(async () => {
     vi.resetAllMocks();
     const module: TestingModule = await Test.createTestingModule({
@@ -25,6 +31,10 @@ describe('UserService', () => {
         {
           provide: PrismaService,
           useValue: mockPrismaService,
+        },
+        {
+          provide: PasswordService,
+          useValue: mockPasswordService,
         },
       ],
     }).compile();
@@ -57,12 +67,17 @@ describe('UserService', () => {
 
       mockPrismaService.user.findUnique.mockResolvedValue(null);
       mockPrismaService.user.create.mockResolvedValue(expectedResult);
+      mockPasswordService.hash.mockResolvedValue('hashed-password');
 
       const result = await service.create(dto);
 
       expect(result).toEqual(expectedResult);
+      expect(mockPasswordService.hash).toHaveBeenCalledWith(dto.password);
       expect(prisma.user.create).toHaveBeenCalledWith({
-        data: dto,
+        data: {
+          ...dto,
+          password: 'hashed-password',
+        },
         select: {
           email: true,
           invoice_closing: true,

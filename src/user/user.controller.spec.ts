@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserController } from './user.controller.js';
 import { UserService } from './user.service.js';
-import * as argon2 from 'argon2';
 import { NotFoundException } from '@nestjs/common';
 
 describe('UserController', () => {
@@ -33,7 +32,6 @@ describe('UserController', () => {
 
   const uuid = 'jdsrujifgywu9y438758';
   describe('create', async () => {
-    const HashPassword = await argon2.hash('Password78&');
     it('should successfully create a user', async () => {
       const dto = {
         email: 'fulano@prisma.io',

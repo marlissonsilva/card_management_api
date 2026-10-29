@@ -18,12 +18,7 @@ export class UserController {
 
   @Post()
   async create(@Body() createUserDto: CreateUserDto) {
-    const hashPassword = await argon2.hash(createUserDto.password);
-    const user = {
-      ...createUserDto,
-      password: hashPassword,
-    };
-    return this.userService.create(user);
+    return this.userService.create(createUserDto);
   }
 
   @Get()

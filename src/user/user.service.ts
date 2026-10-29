@@ -6,10 +6,14 @@ import {
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PasswordService } from '../password/password.service.js';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly passwordService: PasswordService,
+  ) {}
 
   async create(createUserDto: CreateUserDto) {
     const user = await this.prisma.user.findUnique({
@@ -17,10 +21,13 @@ export class UserService {
         email: createUserDto.email,
       },
     });
+    const passwordHash = await this.passwordService.hash(
+      createUserDto.password,
+    );
 
     if (!user) {
-     return this.prisma.user.create({
-        data: createUserDto,
+      return this.prisma.user.create({
+        data: { ...createUserDto, password: passwordHash },
         select: {
           uuid: true,
           username: true,
@@ -28,7 +35,7 @@ export class UserService {
           invoice_closing: true,
           invoice_due: true,
         },
-      }); 
+      });
     }
     throw new ConflictException({ message: 'Email já cadastrado!' });
   }
