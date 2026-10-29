@@ -1,0 +1,16 @@
+@CarManagementApi_HostAddress = http://localhost:4000
+
+### LOGAR
+POST {{CarManagementApi_HostAddress}}/auth/sign-in
+Content-Type: application/json
+
+{
+  "username": "Username",
+  "password": "passowrd"
+}
+
+### DESLOGAR
+POST {{CarManagementApi_HostAddress}}/auth/sign-out
+
+### INFOS DO USER
+GET {{CarManagementApi_HostAddress}}/auth/me
