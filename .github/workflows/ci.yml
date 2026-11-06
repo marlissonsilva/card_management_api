@@ -25,7 +25,7 @@ jobs:
       run: sleep 5
 
     - name: Bun config
-      run: oven-sh/setup-bun@v2
+      uses: oven-sh/setup-bun@v2
 
     - name: Install dependencies
       run: bun install
