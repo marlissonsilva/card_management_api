@@ -1,8 +1,10 @@
-name: CI
+name: CI - Validação Inicial
 
 on:
-  push: branches:[main]
-  pull_requests: branches:[main]
+  push:
+    branches: [main]
+  pull_requests:
+    branches: [main]
 
 jobs:
   validation:
