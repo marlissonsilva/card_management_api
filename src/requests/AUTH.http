@@ -1,6 +1,8 @@
 @CarManagementApi_HostAddress = http://localhost:4000
+@token = {{login.response.body.$.accessToken}}
 
-### LOGAR
+### Login
+# @name login
 POST {{CarManagementApi_HostAddress}}/auth/sign-in
 Content-Type: application/json
 
@@ -29,6 +31,8 @@ Content-Type: application/json
 
 ### DESLOGAR
 POST {{CarManagementApi_HostAddress}}/auth/sign-out
+Authorization: Bearer {{token}}
 
 ### INFOS DO USER
 GET {{CarManagementApi_HostAddress}}/auth/me
+Authorization: Bearer {{token}}

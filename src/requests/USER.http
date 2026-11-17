@@ -1,0 +1,51 @@
+@CarManagementApi_HostAddress = http://localhost:4000
+@token = {{login.response.body.$.accessToken}}
+
+### Login
+# @name login
+POST {{CarManagementApi_HostAddress}}/auth/sign-in
+Content-Type: application/json
+
+{
+  "email": "alicds6yt34535@prisma.io",
+  "password": "Password78&"
+}
+
+### CRIAR
+POST {{CarManagementApi_HostAddress}}/user/
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "email": "alicds6yt34535@prisma.io",
+    "username": "Alice",
+    "password": "Password78&",
+    "invoice_closing": 15,
+    "invoice_due": 22
+}
+
+### BUSCAR TODOS 
+GET {{CarManagementApi_HostAddress}}/user
+Authorization: Bearer {{token}}
+
+
+### BUSCAR POR UUID
+GET {{CarManagementApi_HostAddress}}/user/cmvq1xi1f0000gxcm14tmtz7s
+Authorization: Bearer {{token}}
+
+### ATUALIZAR
+PATCH  {{CarManagementApi_HostAddress}}/user/cmvq1xi1f0000gxcm14tmtz7s
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "email": "alice2@prisma.io",
+    "username": "Alice 2 Atualizado",
+    "password": "Password78&",
+    "invoice_closing": 15,
+    "invoice_due": 22
+}
+
+### DELETAR
+DELETE {{CarManagementApi_HostAddress}}/user/cmvq1xi1f0000gxcm14tmtz7s
+Authorization: Bearer {{token}}

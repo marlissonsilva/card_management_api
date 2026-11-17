@@ -13,6 +13,7 @@ import { AuthenticationModule } from '@nestjs/authentication';
     }),
     AuthenticationModule.forRootAsync({
       inject: [ConfigService],
+      globalGuard: true,
       useFactory: (configService: ConfigService) => ({
         accessToken: {
           key: configService.getOrThrow<string>('JWT_SECRET')!,
